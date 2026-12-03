@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartInvest AI – Every Rupee Matters, Every Goal Counts</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked for Markdown Parsing in AI Responses -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        slate: {
+                            850: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Markdown styling inside AI chat */
+        .prose-ai p { margin-bottom: 0.5rem; }
+        .prose-ai ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.5rem; }
+        .prose-ai ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.5rem; }
+        .prose-ai strong { font-weight: 600; color: #064e3b; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo & Tagline -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-lg tracking-tight text-slate-900">SmartInvest <span class="text-brand-600">AI</span></span>
+                            <span id="plan-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Free Plan</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 hidden sm:block">Every Rupee Matters, Every Goal Counts.</p>
+                    </div>
+                </div>
+
+                <!-- Persona Selector & Upgrade Button -->
+                <div class="flex items-center gap-3">
+                    <div class="hidden md:flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                        <i data-lucide="user-check" class="w-4 h-4 text-brand-600"></i>
+                        <label for="persona-select" class="text-xs font-medium text-slate-500">Profile:</label>
+                        <select id="persona-select" onchange="changePersona(this.value)" class="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer">
+                            <option value="student">Student</option>
+                            <option value="professional" selected>Working Professional</option>
+                            <option value="business">Business Owner</option>
+                            <option value="homemaker">Homemaker</option>
+                            <option value="retired">Retired Individual</option>
+                        </select>
+                    </div>
+
+                    <button onclick="openProModal()" id="upgrade-btn" class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm">
+                        <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>Upgrade to Pro</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Persona Bar -->
+        <div class="md:hidden bg-slate-50 px-4 py-2 border-t border-slate-200 flex items-center justify-between">
+            <span class="text-xs text-slate-500 font-medium">Tailored Mode:</span>
+            <select id="persona-select-mobile" onchange="changePersona(this.value)" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 focus:outline-none">
+                <option value="student">Student</option>
+                <option value="professional" selected>Working Professional</option>
+                <option value="business">Business Owner</option>
+                <option value="homemaker">Homemaker</option>
+                <option value="retired">Retired Individual</option>
+            </select>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Navigation Tabs -->
+        <nav class="flex overflow-x-auto gap-2 pb-4 mb-4 border-b border-slate-200 no-scrollbar" aria-label="Tabs">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-brand-600 text-white shadow-sm">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                <span>Overview & Savings</span>
+            </button>
+            <button onclick="switchTab('ai-advisor')" id="tab-ai-advisor" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                <i data-lucide="bot" class="w-4 h-4 text-brand-600"></i>
+                <span>SmartInvest AI Advisor</span>
+                <span class="px-1.5 py-0.5 text-[10px] bg-brand-100 text-brand-700 rounded-md font-bold">LIVE AI</span>
+            </button>
+            <button onclick="switchTab('goals')" id="tab-goals" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                <i data-lucide="target" class="w-4 h-4 text-blue-600"></i>
+                <span>Goal Planner</span>
+            </button>
+            <button onclick="switchTab('investments')" id="tab-investments" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                <i data-lucide="trending-up" class="w-4 h-4 text-purple-600"></i>
+                <span>Investment Tracker</span>
+            </button>
+            <button onclick="switchTab('learn')" id="tab-learn" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
+                <span>Risk & Learn</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1: OVERVIEW & MONTHLY SAVINGS -->
+        <section id="view-dashboard" class="tab-view space-y-6">
+            <!-- Persona Welcome Banner -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-brand-900 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <span id="persona-badge" class="inline-block px-2.5 py-1 rounded-lg bg-white/10 text-brand-300 text-xs font-semibold mb-2">Working Professional Mode</span>
+                    <h1 id="persona-greeting" class="text-xl sm:text-2xl font-bold tracking-tight">Build Wealth While Balancing Monthly Expenses</h1>
+                    <p id="persona-tip" class="text-slate-300 text-sm mt-1 max-w-2xl">Automate your SIPs on payday and keep monthly lifestyle inflation in check. Every rupee saved today compounds into tomorrow's freedom.</p>
+                </div>
+                <button onclick="switchTab('ai-advisor')" class="bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2 shrink-0 shadow-md">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Ask AI Coach</span>
+                </button>
+            </div>
+
+            <!-- Key Financial Metrics Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Monthly Income</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-2xl font-bold text-slate-900" id="stat-income">₹65,000</span>
+                    </div>
+                    <button onclick="openBudgetModal()" class="mt-2 text-xs font-medium text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                        <span>Edit budget</span>
+                        <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                    </button>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Monthly Expenses</span>
+                        <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="credit-card" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-2xl font-bold text-slate-900" id="stat-expenses">₹41,500</span>
+                    </div>
+                    <p class="mt-2 text-xs text-slate-500" id="stat-expense-ratio">63.8% of monthly income</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Monthly Savings</span>
+                        <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-2xl font-bold text-brand-600" id="stat-savings">₹23,500</span>
+                    </div>
+                    <p class="mt-2 text-xs font-medium text-emerald-600" id="stat-savings-rate">36.2% Savings Rate (Healthy)</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Portfolio</span>
+                        <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                            <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-2xl font-bold text-slate-900" id="stat-portfolio">₹3,45,000</span>
+                    </div>
+                    <p class="mt-2 text-xs font-medium text-emerald-600">+12.4% overall returns</p>
+                </div>
+            </div>
+
+            <!-- Interactive Monthly Savings & Expense Logger -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Add Transaction Form -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h2 class="text-base font-bold text-slate-900 mb-1">Log Income or Expense</h2>
+                    <p class="text-xs text-slate-500 mb-4">Track everyday cashflow to maximize monthly savings.</p>
+                    
+                    <form id="transaction-form" onsubmit="addTransaction(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Type</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="tx-type" value="expense" checked class="peer sr-only">
+                                    <div class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 transition">Expense (-)</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="tx-type" value="income" class="peer sr-only">
+                                    <div class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 transition">Income (+)</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="tx-title" class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+                            <input type="text" id="tx-title" required placeholder="e.g., Grocery shopping, Freelance bonus" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="tx-amount" class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹)</label>
+                                <input type="number" id="tx-amount" required min="1" placeholder="1500" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <div>
+                                <label for="tx-category" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                                <select id="tx-category" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="Essentials">Essentials & Bills</option>
+                                    <option value="Food">Food & Dining</option>
+                                    <option value="Transport">Transport</option>
+                                    <option value="Shopping">Shopping</option>
+                                    <option value="Investment">SIP / Savings</option>
+                                    <option value="Salary">Salary / Business</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm py-2.5 rounded-xl transition shadow-sm">
+                            Add Entry
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Recent Entries & AI Budget Insight -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900">Recent Cashflow Activity</h2>
+                                <p class="text-xs text-slate-500">Real-time view of your monthly spending & savings</p>
+                            </div>
+                            <button onclick="analyzeCashflowWithAI()" class="text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 px-3 py-1.5 rounded-xl border border-brand-200 transition flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span>AI Savings Audit</span>
+                            </button>
+                        </div>
+
+                        <div id="transaction-list" class="divide-y divide-slate-100 max-h-64 overflow-y-auto pr-1">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- 50/30/20 Rule Visualizer -->
+                    <div class="mt-6 pt-4 border-t border-slate-100">
+                        <div class="flex justify-between text-xs font-semibold mb-1.5">
+                            <span class="text-slate-700">50/30/20 Smart Budget Health</span>
+                            <span class="text-brand-600" id="budget-health-label">On Track</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
+                            <div id="bar-expenses" class="bg-rose-500 h-full transition-all duration-500" style="width: 64%"></div>
+                            <div id="bar-savings" class="bg-brand-500 h-full transition-all duration-500" style="width: 36%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-500 mt-1.5">
+                            <span>Expenses (<span id="pct-exp">64%</span>)</span>
+                            <span>Savings & Investments (<span id="pct-sav">36%</span>)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: SMARTINVEST AI ADVISOR -->
+        <section id="view-ai-advisor" class="tab-view hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- Quick Prompts Sidebar -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2 text-brand-700">
+                        <i data-lucide="bot" class="w-5 h-5"></i>
+                        <h2 class="font-bold text-sm">AI Financial Co-Pilot</h2>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Ask anything about budgeting in Rupees, mutual funds, SIPs, emergency funds, or risk management. Tailored to your selected profile!
+                    </p>
+                    
+                    <div class="space-y-2">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">One-Click Prompts</p>
+                        <button onclick="sendQuickPrompt('Analyze my current monthly income, expenses, and savings rate, and suggest 3 practical ways to save ₹5,000 more each month.')" class="w-full text-left p-3 rounded-xl bg-slate-50 hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-800 border border-slate-200/80 transition">
+                            💡 Audit my monthly savings
+                        </button>
+                        <button onclick="sendQuickPrompt('I am a beginner investor in India. Explain the difference between Index Funds, PPF, and Fixed Deposits with risk levels.')" class="w-full text-left p-3 rounded-xl bg-slate-50 hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-800 border border-slate-200/80 transition">
+                            📚 Explain beginner investments
+                        </button>
+                        <button onclick="sendQuickPrompt('Review my active financial goals and create a step-by-step monthly SIP plan to achieve them on time.')" class="w-full text-left p-3 rounded-xl bg-slate-50 hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-800 border border-slate-200/80 transition">
+                            🎯 Build my goal SIP roadmap
+                        </button>
+                        <button onclick="sendQuickPrompt('What are the top 5 financial mistakes and hidden risks people in my profile make, and how can I avoid them?')" class="w-full text-left p-3 rounded-xl bg-slate-50 hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-800 border border-slate-200/80 transition">
+                            🛡️ Check my financial blind spots
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Interface -->
+                <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[560px]">
+                    <!-- Chat Header -->
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">SmartInvest AI Assistant</h3>
+                                <p class="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    Context-aware (Linked to your budget & goals)
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="clearChat()" class="text-xs text-slate-400 hover:text-slate-600 font-medium">Clear Chat</button>
+                    </div>
+
+                    <!-- Messages Feed -->
+                    <div id="chat-messages" class="flex-1 p-6 overflow-y-auto space-y-4 bg-slate-50/50">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                <i data-lucide="bot" class="w-4 h-4"></i>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 text-sm text-slate-700 shadow-sm max-w-2xl prose-ai">
+                                <p>Namaste! Welcome to <strong>SmartInvest AI</strong>. I'm your personal financial guide.</p>
+                                <p>I can see your current monthly savings and goals. Whether you're planning an emergency fund, starting your first SIP, or optimizing household expenses, ask me anything!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input Box -->
+                    <div class="p-4 bg-white border-t border-slate-200 rounded-b-2xl">
+                        <form id="ai-chat-form" onsubmit="handleChatSubmit(event)" class="flex gap-2">
+                            <input type="text" id="ai-chat-input" required placeholder="Ask e.g., 'How should I invest ₹10,000 per month safely?'" class="flex-1 px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <button type="submit" id="ai-send-btn" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-3 rounded-xl font-semibold text-sm transition flex items-center gap-2 shrink-0 shadow-sm">
+                                <span>Send</span>
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: GOAL-BASED PLANNING -->
+        <section id="view-goals" class="tab-view hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Goal-Based Financial Planner</h2>
+                    <p class="text-xs text-slate-500">Every Rupee Matters, Every Goal Counts. Track milestones and calculate required monthly savings.</p>
+                </div>
+                <button onclick="openGoalModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 self-start sm:self-auto shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Create New Goal</span>
+                </button>
+            </div>
+
+            <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- TAB 4: INVESTMENT TRACKER -->
+        <section id="view-investments" class="tab-view hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Asset Allocation Card -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h2 class="text-base font-bold text-slate-900 mb-1">Beginner-Friendly Portfolio</h2>
+                    <p class="text-xs text-slate-500 mb-5">Diversified across safety & growth assets</p>
+                    
+                    <div id="allocation-bars" class="space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100">
+                        <button onclick="openInvestModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+                            + Add Investment Asset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Holdings List & Pro AI Rebalancer -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900">Your Active Holdings</h2>
+                                <p class="text-xs text-slate-500">Simple, transparent tracking without jargon</p>
+                            </div>
+                            <button onclick="runProRebalance()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                                <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-600"></i>
+                                <span>AI Portfolio Health Check (Pro)</span>
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
+                                        <th class="py-2.5">Asset Name</th>
+                                        <th class="py-2.5">Category</th>
+                                        <th class="py-2.5">Risk Level</th>
+                                        <th class="py-2.5 text-right">Current Value</th>
+                                        <th class="py-2.5 text-right">Returns</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="investments-table" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Pro Feature Banner -->
+                    <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Smart Tax & Rebalance Alerts</p>
+                                <p class="text-[11px] text-slate-500">Get automated LTCG/STCG tax-harvesting alerts with SmartInvest Pro.</p>
+                            </div>
+                        </div>
+                        <button onclick="openProModal()" class="text-xs font-semibold text-brand-700 hover:underline shrink-0">Learn More</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: FINANCIAL EDUCATION & RISK AWARENESS -->
+        <section id="view-learn" class="tab-view hidden space-y-6">
+            <!-- Interactive Risk Profiler -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-2.5 py-1 rounded-md">Risk Awareness Tool</span>
+                        <h2 class="text-lg font-bold text-slate-900 mt-1">Interactive Risk & Scam Shield</h2>
+                        <p class="text-xs text-slate-500">Understand your risk comfort level and protect your hard-earned savings from high-risk traps.</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                        <span class="text-xs font-medium text-slate-600 pl-2">Your Risk Comfort:</span>
+                        <select id="risk-level-select" onchange="updateRiskGuidance(this.value)" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none">
+                            <option value="conservative">Conservative (Safety First)</option>
+                            <option value="moderate" selected>Moderate (Balanced Growth)</option>
+                            <option value="aggressive">Aggressive (Long-Term Wealth)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="risk-guidance-box" class="mt-5 p-4 rounded-xl bg-brand-50/70 border border-brand-200 text-sm text-slate-700">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Bite-sized Financial Education Modules -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
+                            <i data-lucide="umbrella" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base mb-2">1. The 6-Month Emergency Shield</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                            Before investing in stocks or crypto, build an emergency fund equal to 6 months of essential expenses in a liquid fund or sweep-in FD.
+                        </p>
+                    </div>
+                    <button onclick="sendQuickPrompt('How much emergency fund do I need based on my current monthly expenses, and where should I park it in India?')" class="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-brand-50 text-xs font-semibold text-brand-700 border border-slate-200 transition">
+                        Calculate My Shield with AI →
+                    </button>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mb-4">
+                            <i data-lucide="layers" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base mb-2">2. Power of Rupee Cost Averaging</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                            Systematic Investment Plans (SIPs) let you buy more units when markets dip and fewer when high—removing emotional stress for beginners.
+                        </p>
+                    </div>
+                    <button onclick="sendQuickPrompt('Show me how a ₹5,000 monthly SIP grows over 10, 15, and 20 years at 12% average return.')" class="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-brand-50 text-xs font-semibold text-brand-700 border border-slate-200 transition">
+                        Simulate SIP Growth with AI →
+                    </button>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center mb-4">
+                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base mb-2">3. Red Flags & Guaranteed Return Traps</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                            Any scheme promising "double your money in 6 months" or guaranteed 25%+ returns is a financial scam. Always verify SEBI registration.
+                        </p>
+                    </div>
+                    <button onclick="sendQuickPrompt('Give me a quick checklist to verify if an investment app or scheme in India is safe and SEBI-regulated.')" class="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-brand-50 text-xs font-semibold text-brand-700 border border-slate-200 transition">
+                        Get Safety Checklist from AI →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-800">SmartInvest AI</span>
+                <span>•</span>
+                <span>Simple, Transparent & Accessible Financial Management</span>
+            </div>
+            <p class="text-center sm:text-right">Educational & planning tool. Consult a SEBI-registered advisor before major investments.</p>
+        </div>
+    </footer>
+
+    <!-- MODALS -->
+
+    <!-- Edit Monthly Budget Modal -->
+    <div id="budget-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-base font-bold text-slate-900">Set Monthly Baseline Budget</h3>
+                <button onclick="closeModal('budget-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveBudget(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Monthly Net Income (₹)</label>
+                    <input type="number" id="modal-income" required min="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Fixed & Planned Expenses (₹)</label>
+                    <input type="number" id="modal-expenses" required min="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('budget-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700">Update Budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add New Goal Modal -->
+    <div id="goal-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-base font-bold text-slate-900">Create Financial Goal</h3>
+                <button onclick="closeModal('goal-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="addGoal(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Goal Name</label>
+                    <input type="text" id="goal-name" required placeholder="e.g., Emergency Fund, Home Downpayment" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Target Amount (₹)</label>
+                        <input type="number" id="goal-target" required min="100" placeholder="200000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Saved So Far (₹)</label>
+                        <input type="number" id="goal-saved" required min="0" placeholder="50000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Timeline (Months)</label>
+                    <input type="number" id="goal-months" required min="1" max="360" placeholder="12" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('goal-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700">Save Goal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Investment Modal -->
+    <div id="invest-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-base font-bold text-slate-900">Add Investment Holding</h3>
+                <button onclick="closeModal('invest-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="addInvestment(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Asset / Fund Name</label>
+                    <input type="text" id="inv-name" required placeholder="e.g., Nifty 50 Index Fund, PPF" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                        <select id="inv-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                            <option value="Equity">Equity / Mutual Funds</option>
+                            <option value="Debt">Debt / FD / PPF</option>
+                            <option value="Gold">Gold / SGB</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Current Value (₹)</label>
+                        <input type="number" id="inv-val" required min="100" placeholder="25000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('invest-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700">Add Asset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Freemium Upgrade Modal -->
+    <div id="pro-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex justify-between items-center mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="p-1.5 rounded-lg bg-amber-100 text-amber-600"><i data-lucide="crown" class="w-5 h-5"></i></span>
+                    <h3 class="text-lg font-bold text-slate-900">SmartInvest AI Freemium Plans</h3>
+                </div>
+                <button onclick="closeModal('pro-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 mb-5">Core budgeting, goal tracking, and financial education stay free forever. Upgrade for automated AI wealth optimization.</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                <!-- Free Tier -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <p class="text-xs font-bold uppercase text-slate-500">Starter (Free)</p>
+                    <p class="text-2xl font-extrabold text-slate-900 mt-1">₹0 <span class="text-xs font-normal text-slate-500">/ month</span></p>
+                    <ul class="mt-3 space-y-2 text-xs text-slate-600">
+                        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i> Monthly Savings Tracker</li>
+                        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i> Goal-Based Planning</li>
+                        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i> Risk & Learn Hub</li>
+                        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i> Standard AI Advisor</li>
+                    </ul>
+                </div>
+
+                <!-- Pro Tier -->
+                <div class="p-4 rounded-xl border-2 border-brand-500 bg-brand-50/30 relative">
+                    <span class="absolute -top-2.5 right-3 bg-brand-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">AFFORDABLE PRO</span>
+                    <p class="text-xs font-bold uppercase text-brand-700">SmartInvest Pro</p>
+                    <p class="text-2xl font-extrabold text-slate-900 mt-1">₹149 <span class="text-xs font-normal text-slate-500">/ month</span></p>
+                    <ul class="mt-3 space-y-2 text-xs text-slate-700">
+                        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i> Everything in Free</li>
+                        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i> AI Portfolio Rebalancer</li>
+                        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i> Tax-Saving (80C/NPS) Optimizer</li>
+                        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i> Deep Risk Stress-Testing</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('pro-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Close</button>
+                <button onclick="activateProDemo()" id="activate-pro-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 shadow-sm">
+                    Unlock Pro Demo (Free Trial)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // STATE MANAGEMENT & INITIAL DATA
+        // ==========================================
+        const state = {
+            persona: 'professional',
+            isPro: false,
+            income: 65000,
+            expenses: 41500,
+            transactions: [
+                { id: 1, title: 'Monthly Salary Credit', amount: 65000, type: 'income', category: 'Salary', date: '01 Dec' },
+                { id: 2, title: 'House Rent & Maintenance', amount: 18000, type: 'expense', category: 'Essentials', date: '02 Dec' },
+                { id: 3, title: 'Nifty 50 Index SIP', amount: 10000, type: 'expense', category: 'Investment', date: '03 Dec' },
+                { id: 4, title: 'Groceries & Utilities', amount: 8500, type: 'expense', category: 'Food', date: '03 Dec' },
+                { id: 5, title: 'Commute & Fuel', amount: 5000, type: 'expense', category: 'Transport', date: '03 Dec' }
+            ],
+            goals: [
+                { id: 1, name: '6-Month Emergency Shield', target: 250000, saved: 165000, months: 6 },
+                { id: 2, name: 'Parents Health & Vacation Fund', target: 120000, saved: 48000, months: 10 },
+                { id: 3, name: 'First Home Downpayment', target: 1500000, saved: 345000, months: 36 }
+            ],
+            investments: [
+                { id: 1, name: 'Nifty 50 Index Mutual Fund', category: 'Equity', risk: 'Moderate', value: 185000, returns: '+14.8%' },
+                { id: 2, name: 'Public Provident Fund (PPF)', category: 'Debt', risk: 'Low', value: 115000, returns: '+7.1%' },
+                { id: 3, name: 'Sovereign Gold Bonds (SGB)', category: 'Gold', risk: 'Low-Mod', value: 45000, returns: '+11.5%' }
+            ],
+            chatHistory: []
+        };
+
+        const personaConfigs = {
+            student: {
+                badge: 'Student Mode',
+                greeting: 'Master Pocket Money & Build Early Investing Habits',
+                tip: 'Even a ₹500/month student SIP builds lifelong discipline. Focus on zero-debt habits and skill growth.',
+                income: 12000,
+                expenses: 8500
+            },
+            professional: {
+                badge: 'Working Professional Mode',
+                greeting: 'Build Wealth While Balancing Monthly Expenses',
+                tip: 'Automate your SIPs on payday and keep monthly lifestyle inflation in check. Every rupee saved today compounds into tomorrow\'s freedom.',
+                income: 65000,
+                expenses: 41500
+            },
+            business: {
+                badge: 'Business Owner Mode',
+                greeting: 'Separate Business Cashflow from Personal Wealth',
+                tip: 'Pay yourself a fixed monthly salary first, maintain a 12-month liquidity buffer, and diversify beyond your business.',
+                income: 150000,
+                expenses: 92000
+            },
+            homemaker: {
+                badge: 'Homemaker Mode',
+                greeting: 'Turn Household Savings into Independent Financial Power',
+                tip: 'Smart monthly budgeting creates hidden surpluses. Put household savings to work in safe, steady-growth instruments.',
+                income: 35000,
+                expenses: 24000
+            },
+            retired: {
+                badge: 'Retired Individual Mode',
+                greeting: 'Protect Capital & Generate Stress-Free Monthly Income',
+                tip: 'Prioritize capital safety, inflation-beating senior citizen schemes, and comprehensive health coverage.',
+                income: 55000,
+                expenses: 38000
+            }
+        };
+
+        // ==========================================
+        // UTILITY & UI FUNCTIONS
+        // ==========================================
+        function formatINR(num) {
+            return '₹' + Math.round(num).toLocaleString('en-IN');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-slate-900 text-white' : 'bg-amber-600 text-white';
+            toast.className = `${bgColor} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-4 h-4 text-brand-400"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+            });
+
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+            activeBtn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+        }
+
+        function changePersona(personaKey) {
+            state.persona = personaKey;
+            document.getElementById('persona-select').value = personaKey;
+            document.getElementById('persona-select-mobile').value = personaKey;
+
+            const cfg = personaConfigs[personaKey];
+            document.getElementById('persona-badge').textContent = cfg.badge;
+            document.getElementById('persona-greeting').textContent = cfg.greeting;
+            document.getElementById('persona-tip').textContent = cfg.tip;
+
+            state.income = cfg.income;
+            state.expenses = cfg.expenses;
+            renderDashboard();
+            showToast(`Switched to ${cfg.badge}`);
+        }
+
+        // ==========================================
+        // RENDER FUNCTIONS
+        // ==========================================
+        function renderDashboard() {
+            const savings = Math.max(0, state.income - state.expenses);
+            const savingsRate = state.income > 0 ? ((savings / state.income) * 100).toFixed(1) : 0;
+            const expenseRatio = state.income > 0 ? ((state.expenses / state.income) * 100).toFixed(1) : 0;
+            const totalPortfolio = state.investments.reduce((sum, item) => sum + item.value, 0);
+
+            document.getElementById('stat-income').textContent = formatINR(state.income);
+            document.getElementById('stat-expenses').textContent = formatINR(state.expenses);
+            document.getElementById('stat-savings').textContent = formatINR(savings);
+            document.getElementById('stat-portfolio').textContent = formatINR(totalPortfolio);
+
+            document.getElementById('stat-expense-ratio').textContent = `${expenseRatio}% of monthly income`;
+            
+            const rateEl = document.getElementById('stat-savings-rate');
+            if (savingsRate >= 20) {
+                rateEl.textContent = `${savingsRate}% Savings Rate (Healthy)`;
+                rateEl.className = 'mt-2 text-xs font-medium text-emerald-600';
+                document.getElementById('budget-health-label').textContent = 'Great Savings Discipline';
+            } else {
+                rateEl.textContent = `${savingsRate}% Savings Rate (Aim for 20%+)`;
+                rateEl.className = 'mt-2 text-xs font-medium text-amber-600';
+                document.getElementById('budget-health-label').textContent = 'Needs Expense Trim';
+            }
+
+            const expPct = Math.min(100, Math.round(expenseRatio));
+            const savPct = Math.max(0, 100 - expPct);
+            document.getElementById('bar-expenses').style.width = `${expPct}%`;
+            document.getElementById('bar-savings').style.width = `${savPct}%`;
+            document.getElementById('pct-exp').textContent = `${expPct}%`;
+            document.getElementById('pct-sav').textContent = `${savPct}%`;
+
+            // Render Transactions
+            const txList = document.getElementById('transaction-list');
+            txList.innerHTML = state.transactions.map(tx => `
+                <div class="py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg ${tx.type === 'income' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-600'} flex items-center justify-center text-xs font-bold">
+                            ${tx.type === 'income' ? '+' : '-'}
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-800">${tx.title}</p>
+                            <p class="text-[11px] text-slate-400">${tx.category} • ${tx.date}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold ${tx.type === 'income' ? 'text-emerald-600' : 'text-slate-800'}">
+                        ${tx.type === 'income' ? '+' : '-'}${formatINR(tx.amount)}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function renderGoals() {
+            const grid = document.getElementById('goals-grid');
+            grid.innerHTML = state.goals.map(goal => {
+                const pct = Math.min(100, Math.round((goal.saved / goal.target) * 100));
+                const remaining = Math.max(0, goal.target - goal.saved);
+                const monthlyNeeded = goal.months > 0 ? Math.ceil(remaining / goal.months) : remaining;
+
+                return `
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">${goal.months} Months Left</span>
+                                <span class="text-xs font-bold text-brand-600">${pct}% Funded</span>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900 mb-1">${goal.name}</h3>
+                            <p class="text-xs text-slate-500 mb-4">Target: <strong class="text-slate-800">${formatINR(goal.target)}</strong> • Saved: <strong class="text-brand-600">${formatINR(goal.saved)}</strong></p>
+
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
+                                <div class="bg-brand-500 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-[10px] uppercase font-bold text-slate-400">Required Monthly</p>
+                                <p class="text-sm font-bold text-slate-800">${formatINR(monthlyNeeded)}/mo</p>
+                            </div>
+                            <button onclick="topUpGoal(${goal.id})" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold transition">
+                                + Add ₹5,000
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderInvestments() {
+            const total = state.investments.reduce((sum, item) => sum + item.value, 0);
+            const table = document.getElementById('investments-table');
+            table.innerHTML = state.investments.map(inv => `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-3 font-semibold text-slate-800 text-xs">${inv.name}</td>
+                    <td class="py-3 text-xs text-slate-500">${inv.category}</td>
+                    <td class="py-3">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${inv.risk === 'Low' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${inv.risk}</span>
+                    </td>
+                    <td class="py-3 text-right font-bold text-slate-800 text-xs">${formatINR(inv.value)}</td>
+                    <td class="py-3 text-right font-semibold text-emerald-600 text-xs">${inv.returns}</td>
+                </tr>
+            `).join('');
+
+            // Group by category
+            const cats = { Equity: 0, Debt: 0, Gold: 0 };
+            state.investments.forEach(i => {
+                cats[i.category] = (cats[i.category] || 0) + i.value;
+            });
+
+            const colors = { Equity: 'bg-purple-500', Debt: 'bg-emerald-500', Gold: 'bg-amber-500' };
+            const barsEl = document.getElementById('allocation-bars');
+            barsEl.innerHTML = Object.keys(cats).map(cat => {
+                const pct = total > 0 ? Math.round((cats[cat] / total) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-700">${cat}</span>
+                            <span class="text-slate-900">${pct}% (${formatINR(cats[cat])})</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="${colors[cat] || 'bg-brand-500'} h-full rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateRiskGuidance(level) {
+            const box = document.getElementById('risk-guidance-box');
+            const content = {
+                conservative: `<strong>Conservative Strategy (Capital Protection):</strong> Focus 70–80% on high-safety options like PPF, Sovereign Gold Bonds, and Bank FDs, with 20–30% in large-cap Nifty 50 Index Funds to beat inflation safely.`,
+                moderate: `<strong>Moderate Strategy (Balanced Growth):</strong> A classic 50% Equity (Index & Flexi-cap Mutual Funds), 35% Debt (PPF/EPF/Short-Term Debt), and 15% Gold split gives steady wealth creation without extreme volatility.`,
+                aggressive: `<strong>Aggressive Strategy (Long-Term 7+ Years):</strong> Up to 75% in diversified Equity Mutual Funds (Large, Mid & Flexi-cap) paired with 25% emergency Debt buffer. Only suitable if you won't need this money for 7+ years.`
+            };
+            box.innerHTML = content[level];
+        }
+
+        // ==========================================
+        // USER INTERACTIONS & CRUD
+        // ==========================================
+        function addTransaction(e) {
+            e.preventDefault();
+            const type = document.querySelector('input[name="tx-type"]:checked').value;
+            const title = document.getElementById('tx-title').value.trim();
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            const category = document.getElementById('tx-category').value;
+
+            if (!title || isNaN(amount) || amount <= 0) return;
+
+            state.transactions.unshift({
+                id: Date.now(),
+                title,
+                amount,
+                type,
+                category,
+                date: 'Today'
+            });
+
+            if (type === 'income') {
+                state.income += amount;
+            } else {
+                state.expenses += amount;
+            }
+
+            e.target.reset();
+            renderDashboard();
+            showToast(`${type === 'income' ? 'Income' : 'Expense'} of ${formatINR(amount)} logged!`);
+        }
+
+        function topUpGoal(goalId) {
+            const goal = state.goals.find(g => g.id === goalId);
+            if (goal) {
+                goal.saved += 5000;
+                renderGoals();
+                showToast(`Added ₹5,000 toward "${goal.name}"!`);
+            }
+        }
+
+        function addGoal(e) {
+            e.preventDefault();
+            const name = document.getElementById('goal-name').value.trim();
+            const target = parseFloat(document.getElementById('goal-target').value);
+            const saved = parseFloat(document.getElementById('goal-saved').value);
+            const months = parseInt(document.getElementById('goal-months').value);
+
+            state.goals.push({ id: Date.now(), name, target, saved, months });
+            e.target.reset();
+            closeModal('goal-modal');
+            renderGoals();
+            showToast(`Goal "${name}" created!`);
+        }
+
+        function addInvestment(e) {
+            e.preventDefault();
+            const name = document.getElementById('inv-name').value.trim();
+            const category = document.getElementById('inv-cat').value;
+            const value = parseFloat(document.getElementById('inv-val').value);
+            const risk = category === 'Equity' ? 'Moderate' : 'Low';
+
+            state.investments.push({ id: Date.now(), name, category, risk, value, returns: '+0.0%' });
+            e.target.reset();
+            closeModal('invest-modal');
+            renderInvestments();
+            renderDashboard();
+            showToast(`Added ${name} to portfolio!`);
+        }
+
+        // Modals
+        function openBudgetModal() {
+            document.getElementById('modal-income').value = state.income;
+            document.getElementById('modal-expenses').value = state.expenses;
+            document.getElementById('budget-modal').classList.remove('hidden');
+        }
+
+        function saveBudget(e) {
+            e.preventDefault();
+            state.income = parseFloat(document.getElementById('modal-income').value) || 0;
+            state.expenses = parseFloat(document.getElementById('modal-expenses').value) || 0;
+            closeModal('budget-modal');
+            renderDashboard();
+            showToast('Monthly budget baseline updated!');
+        }
+
+        function openGoalModal() { document.getElementById('goal-modal').classList.remove('hidden'); }
+        function openInvestModal() { document.getElementById('invest-modal').classList.remove('hidden'); }
+        function openProModal() { document.getElementById('pro-modal').classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function activateProDemo() {
+            state.isPro = true;
+            const badge = document.getElementById('plan-badge');
+            badge.textContent = 'PRO ACTIVE';
+            badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+            document.getElementById('upgrade-btn').innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-400"></i><span>Pro Unlocked</span>`;
+            lucide.createIcons();
+            closeModal('pro-modal');
+            showToast('SmartInvest Pro Trial Activated!');
+        }
+
+        function runProRebalance() {
+            if (!state.isPro) {
+                openProModal();
+                showToast('Unlock SmartInvest Pro for AI Portfolio Rebalancing', 'info');
+                return;
+            }
+            sendQuickPrompt('Perform a Pro Portfolio Health Check and Tax-Optimization review on my current investment holdings.');
+        }
+
+        function analyzeCashflowWithAI() {
+            sendQuickPrompt('Audit my current monthly income, expenses, and savings rate, and give me an actionable plan to optimize my savings.');
+        }
+
+        // ==========================================
+        // GEMINI AI INTEGRATION (LIVE CO-PILOT)
+        // ==========================================
+        function sendQuickPrompt(promptText) {
+            switchTab('ai-advisor');
+            document.getElementById('ai-chat-input').value = promptText;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        function clearChat() {
+            state.chatHistory = [];
+            const feed = document.getElementById('chat-messages');
+            feed.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 text-sm text-slate-700 shadow-sm max-w-2xl prose-ai">
+                        <p>Chat cleared! How can I help you manage your money or reach your financial goals today?</p>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function appendMessage(role, htmlContent) {
+            const feed = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+            
+            if (role === 'user') {
+                wrapper.className = 'flex items-start justify-end gap-3';
+                wrapper.innerHTML = `
+                    <div class="bg-brand-600 text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm shadow-sm max-w-xl">
+                        ${htmlContent}
+                    </div>
+                `;
+            } else {
+                wrapper.className = 'flex items-start gap-3';
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 text-sm text-slate-700 shadow-sm max-w-2xl prose-ai">
+                        ${htmlContent}
+                    </div>
+                `;
+            }
+            feed.appendChild(wrapper);
+            lucide.createIcons();
+            feed.scrollTop = feed.scrollHeight;
+            return wrapper;
+        }
+
+        async function fetchWithRetry(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                    if (response.status === 429 || response.status >= 500) {
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    return response;
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('ai-chat-input');
+            const sendBtn = document.getElementById('ai-send-btn');
+            const userText = inputEl.value.trim();
+            if (!userText) return;
+
+            inputEl.value = '';
+            inputEl.disabled = true;
+            sendBtn.disabled = true;
+
+            // Render user message
+            const escapedText = userText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            appendMessage('user', escapedText);
+
+            // Loading indicator
+            const loadingMsg = appendMessage('ai', `
+                <div class="flex items-center gap-2 text-slate-500">
+                    <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-brand-600"></i>
+                    <span>Analyzing your numbers & crafting personalized advice...</span>
+                </div>
+            `);
+
+            // Build context-rich system instruction
+            const savings = Math.max(0, state.income - state.expenses);
+            const goalsSummary = state.goals.map(g => `${g.name}: Saved ₹${g.saved} of ₹${g.target} (${g.months} months left)`).join('; ');
+            const invSummary = state.investments.map(i => `${i.name} (${i.category}): ₹${i.value}`).join('; ');
+
+            const systemPrompt = `You are SmartInvest AI, a friendly, beginner-friendly personal financial management assistant in India.
+Tagline: "Every Rupee Matters, Every Goal Counts."
+User Profile: ${state.persona.toUpperCase()} (${state.isPro ? 'Pro Tier' : 'Free Tier'}).
+User's Live Financial Snapshot:
+- Monthly Income: ₹${state.income}
+- Monthly Expenses: ₹${state.expenses}
+- Monthly Savings: ₹${savings}
+- Active Goals: ${goalsSummary}
+- Current Investments: ${invSummary}
+
+Guidelines:
+1. Use Indian Rupees (₹) and Indian financial context (SIPs, Index Funds, PPF, SGB, Emergency Funds, 50/30/20 rule).
+2. Keep explanations clear, beginner-friendly, encouraging, and structured with bullet points.
+3. Reference the user's actual numbers from their snapshot when helpful.
+4. Highlight risk awareness clearly and never promise guaranteed high returns.`;
+
+            state.chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: state.chatHistory,
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    }
+                };
+
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                const aiReply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                loadingMsg.remove();
+
+                if (aiReply) {
+                    state.chatHistory.push({ role: 'model', parts: [{ text: aiReply }] });
+                    const formattedHtml = marked.parse(aiReply);
+                    appendMessage('ai', formattedHtml);
+                } else {
+                    appendMessage('ai', `<p class="text-rose-600">I couldn't generate a response right now. Please try asking again!</p>`);
+                }
+            } catch (error) {
+                loadingMsg.remove();
+                appendMessage('ai', `<p class="text-rose-600">Network issue while connecting to SmartInvest AI. Please try again in a moment.</p>`);
+            } finally {
+                inputEl.disabled = false;
+                sendBtn.disabled = false;
+                inputEl.focus();
+            }
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.onload = function() {
+            lucide.createIcons();
+            renderDashboard();
+            renderGoals();
+            renderInvestments();
+            updateRiskGuidance('moderate');
+        };
+    </script>
+</body>
+</html>
